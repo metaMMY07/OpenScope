@@ -26,6 +26,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +40,8 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
+import dev.mediasearch.bilibili.BilibiliPhoneActivity
+import dev.mediasearch.bilibili.BilibiliPhonePolicy
 
 private data class BrowserDestination(val platform: Platform, val url: String, val login: Boolean)
 
@@ -69,6 +75,15 @@ fun MediaSearchApp(model: SearchViewModel) {
     val keyboard = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     val pageStates = rememberSaveableStateHolder()
+    val context = LocalContext.current
+    // Local function references can remain equal across recompositions while capturing an old
+    // primitive. Keep the device width in shared state so retained card callbacks see resizing.
+    val smallestWidthDp by rememberUpdatedState(LocalConfiguration.current.smallestScreenWidthDp)
+    var phoneColors by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var phoneDark by remember { mutableStateOf(false) }
+    fun launchBilibiliDetail(entry: SearchItem) {
+        context.startActivity(BilibiliPhoneActivity.intent(context, model, entry, phoneColors, phoneDark))
+    }
 
     // Hoisted above the browser/about branches: these composables are removed from the
     // composition while a detail page is open, so list state remembered inside them would be
@@ -85,7 +100,15 @@ fun MediaSearchApp(model: SearchViewModel) {
     fun login(platform: Platform) { browser = BrowserDestination(platform, platform.homeUrl, sessions[platform] != SessionStatus.VERIFIED) }
     fun open(entry: SearchItem) {
         model.local { model.library.recordVisit(entry) }
-        browser = BrowserDestination(entry.platform, entry.url, false)
+        if (BilibiliPhonePolicy.useNativeDetail(entry, smallestWidthDp)) launchBilibiliDetail(entry)
+        else if (dev.mediasearch.douyin.DouyinVideoPolicy.useNativeDetail(entry)) {
+            val queue = model.state.value.results[Platform.DOUYIN]?.items.orEmpty()
+            context.startActivity(dev.mediasearch.douyin.DouyinVideoActivity.intent(context, model, entry, queue, phoneColors, phoneDark))
+        }
+        else if (dev.mediasearch.reading.ReadingPolicy.useNativeDetail(entry, smallestWidthDp)) {
+            context.startActivity(dev.mediasearch.reading.ReadingPhoneActivity.intent(context, model, entry, phoneColors, phoneDark))
+        }
+        else browser = BrowserDestination(entry.platform, entry.url, false)
     }
     fun webSearch(platform: Platform) {
         val query = URLEncoder.encode(state.query.ifBlank { state.input }.trim(), "UTF-8")
@@ -105,11 +128,27 @@ fun MediaSearchApp(model: SearchViewModel) {
         scope.launch { searchListState.scrollToItem(0) }
     }
     CollectionTheme {
+        val colors = MaterialTheme.colorScheme
+        SideEffect {
+            phoneDark = colors.background.luminance() < .5f
+            phoneColors = mapOf("primary" to colors.primary.toArgb(), "onPrimary" to colors.onPrimary.toArgb(),
+                "primaryContainer" to colors.primaryContainer.toArgb(), "onPrimaryContainer" to colors.onPrimaryContainer.toArgb(),
+                "secondary" to colors.secondary.toArgb(), "onSecondary" to colors.onSecondary.toArgb(),
+                "secondaryContainer" to colors.secondaryContainer.toArgb(), "onSecondaryContainer" to colors.onSecondaryContainer.toArgb(),
+                "surface" to colors.surface.toArgb(), "onSurface" to colors.onSurface.toArgb(),
+                "onSurfaceVariant" to colors.onSurfaceVariant.toArgb(), "surfaceContainerLow" to colors.surfaceContainerLow.toArgb(),
+                "surfaceContainer" to colors.surfaceContainer.toArgb(), "surfaceContainerHigh" to colors.surfaceContainerHigh.toArgb(),
+                "outline" to colors.outline.toArgb(), "outlineVariant" to colors.outlineVariant.toArgb(),
+                "error" to colors.error.toArgb(), "onError" to colors.onError.toArgb())
+        }
         val destination = browser
         if (destination != null) {
             PlatformBrowser(destination.platform, destination.url, destination.login, model,
                 onClose = { browser = null },
-                onVerified = { browser = null; model.retry(destination.platform) })
+                onVerified = {
+                    browser = null
+                    model.retry(destination.platform)
+                })
         } else if (tab == 3 && showAbout) {
             AboutScreen(onBack = { showAbout = false })
         } else if (tab == 3 && showHelp) {

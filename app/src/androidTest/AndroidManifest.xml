@@ -2,4 +2,8 @@
     <instrumentation android:name="dev.mediasearch.RuntimeProbe" android:targetPackage="dev.mediasearch" android:label="MediaSearch runtime probe" />
     <instrumentation android:name="dev.mediasearch.ParityProbe" android:targetPackage="dev.mediasearch" android:label="OpenScope parity probe" />
     <instrumentation android:name="dev.mediasearch.XhsImageDownloadProbe" android:targetPackage="dev.mediasearch" android:label="OpenScope XHS image save probe" />
+    <instrumentation android:name="dev.mediasearch.BiliDetailProbe" android:targetPackage="dev.mediasearch" android:label="OpenScope Bili detail smoke probe" />
+    <instrumentation android:name="dev.mediasearch.ReadingDetailProbe" android:targetPackage="dev.mediasearch" android:label="OpenScope reader detail smoke probe" />
+    <instrumentation android:name="dev.mediasearch.BiliPlayerGestureProbe" android:targetPackage="dev.mediasearch" android:label="OpenScope Bili player gesture probe" />
+    <instrumentation android:name="dev.mediasearch.DouyinVideoProbe" android:targetPackage="dev.mediasearch" android:label="OpenScope Douyin video playback and gestures" />
 </manifest>

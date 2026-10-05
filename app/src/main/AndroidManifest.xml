@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <!-- Search adapters talk HTTPS directly (Cronet) and the login flow uses a WebView. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -16,6 +17,37 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:usesCleartextTraffic="false">
+
+        <activity
+            android:name=".bilibili.BilibiliPhoneActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize|fontScale|locale|layoutDirection"
+            android:exported="false"
+            android:hardwareAccelerated="true"
+            android:theme="@style/Theme.MediaSearch"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".bilibili.BilibiliOfficialActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize"
+            android:exported="false"
+            android:theme="@style/Theme.MediaSearch"
+            android:windowSoftInputMode="adjustResize" />
+
+        <meta-data android:name="flutterEmbedding" android:value="2" />
+
+        <activity android:name=".douyin.DouyinVideoActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize|fontScale|locale|layoutDirection"
+            android:hardwareAccelerated="true" android:theme="@style/Theme.MediaSearch" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".douyin.DouyinOfficialActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize"
+            android:theme="@style/Theme.MediaSearch" android:windowSoftInputMode="adjustResize" />
+
+        <activity android:name=".reading.ReadingPhoneActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize|fontScale|locale|layoutDirection"
+            android:hardwareAccelerated="true" android:theme="@style/Theme.MediaSearch" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".reading.ReadingOfficialActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|smallestScreenSize"
+            android:theme="@style/Theme.MediaSearch" android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".MainActivity"

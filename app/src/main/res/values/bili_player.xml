@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bili_play">播放</string>
+    <string name="bili_fullscreen">全屏</string>
+    <item type="id" name="bili_gesture_feedback" />
+    <string name="bili_gesture_paused">已暂停</string>
+    <string name="bili_gesture_playing">播放</string>
+    <string name="bili_gesture_rewind">后退</string>
+    <string name="bili_gesture_forward">快进</string>
+    <string name="bili_time_separator">\u0020/\u0020</string>
+    <string name="bili_speed">播放速度</string>
+    <string name="bili_quality">画质</string>
+    <string name="bili_danmaku">弹幕</string>
+    <style name="BiliPlayerTextControl">
+        <item name="android:layout_width">0dp</item><item name="android:layout_weight">1</item>
+        <item name="android:layout_height">48dp</item><item name="android:minWidth">48dp</item>
+        <item name="android:gravity">center</item><item name="android:textSize">12sp</item>
+        <item name="android:textColor">#FFFFFF</item><item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item><item name="android:clickable">true</item>
+        <item name="android:focusable">true</item><item name="android:background">@drawable/bili_player_control_ripple</item>
+    </style>
+</resources>

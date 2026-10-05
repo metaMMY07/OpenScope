@@ -60,20 +60,21 @@ internal object BrowserImageSaver {
     }
 
     /** Direct image downloads use the same path as the page's Blob downloads. */
-    suspend fun saveHttpImage(context: Context, rawUrl: String, userAgent: String, cookies: String?): Uri {
+    suspend fun saveHttpImage(context: Context, rawUrl: String, userAgent: String, cookies: String?,
+                              platform: Platform = Platform.XHS): Uri {
         val bytes = withContext(Dispatchers.IO) {
             var url = URL(rawUrl)
             repeat(4) {
-                require(ThumbnailUrlPolicy.allowed(url, Platform.XHS)) { "图片来源不受支持" }
+                require(platform in setOf(Platform.XHS, Platform.ZHIHU) && ThumbnailUrlPolicy.allowed(url, platform)) { "图片来源不受支持" }
                 val connection = url.openConnection() as HttpsURLConnection
                 try {
                     connection.instanceFollowRedirects = false
                     connection.connectTimeout = 8_000
                     connection.readTimeout = 15_000
                     connection.setRequestProperty("User-Agent", userAgent)
-                    connection.setRequestProperty("Referer", "https://www.xiaohongshu.com/")
+                    connection.setRequestProperty("Referer", if (platform == Platform.XHS) "https://www.xiaohongshu.com/" else "https://www.zhihu.com/")
                     connection.setRequestProperty("Accept", "image/*")
-                    if (url.host.endsWith("xiaohongshu.com") && !cookies.isNullOrEmpty()) {
+                    if (platform == Platform.XHS && (url.host == "xiaohongshu.com" || url.host.endsWith(".xiaohongshu.com")) && !cookies.isNullOrEmpty()) {
                         connection.setRequestProperty("Cookie", cookies)
                     }
                     val status = connection.responseCode

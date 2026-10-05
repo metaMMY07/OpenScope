@@ -11,3 +11,9 @@ artifacts/
 captures/
 .android-avd/
 .kotlin/
+flutter_detail/.android/
+flutter_detail/.ios/
+flutter_detail/.dart_tool/
+flutter_detail/.flutter-plugins*
+flutter_detail/.idea/
+flutter_detail/*.iml

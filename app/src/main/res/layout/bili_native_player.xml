@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dev.mediasearch.bilibili.BilibiliPlayerView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bili_phone_player"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    app:surface_type="texture_view"
+    app:resize_mode="fit"
+    app:show_buffering="when_playing"
+    app:controller_layout_id="@layout/bili_player_controls"
+    app:use_controller="true" />

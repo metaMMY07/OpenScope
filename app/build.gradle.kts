@@ -18,8 +18,8 @@ android {
         applicationId = "dev.mediasearch"
         minSdk = 29
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.4.14"
+        versionCode = 23
+        versionName = "0.5.4"
 
         testInstrumentationRunner = "dev.mediasearch.RuntimeProbe"
     }
@@ -100,6 +100,12 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":flutter"))
+    // Parse reader HTML into inert blocks off the UI thread; never execute remote HTML.
+    implementation("org.jsoup:jsoup:1.21.2")
+    // The phone detail UI is Flutter; playback and authenticated requests stay Android-owned.
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
+    implementation("androidx.media3:media3-ui:1.8.0")
     // Compose BOM 2025.07.00 -> ui 1.8.3 / material3 1.3.2, both verified minCompileSdk<=35.
     val composeBom = platform("androidx.compose:compose-bom:2025.07.00")
     implementation(composeBom)

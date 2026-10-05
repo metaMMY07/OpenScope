@@ -2,7 +2,8 @@
 param(
     [ValidateSet('Debug','Release','Test','Lint','Probe','Verify')][string]$Target = 'Debug',
     [string]$Jdk = $(if ($env:JAVA_HOME) { $env:JAVA_HOME } else { 'D:\CodexToolchains\jdk17\jdk-17.0.16+8' }),
-    [string]$Sdk = $(if ($env:ANDROID_HOME) { $env:ANDROID_HOME } elseif (Test-Path 'D:\Codex-Migrated\Android\Sdk') { 'D:\Codex-Migrated\Android\Sdk' } else { 'C:\Users\30622\AppData\Local\Android\Sdk' })
+    [string]$Sdk = $(if ($env:ANDROID_HOME) { $env:ANDROID_HOME } elseif (Test-Path 'D:\Codex-Migrated\Android\Sdk') { 'D:\Codex-Migrated\Android\Sdk' } else { 'C:\Users\30622\AppData\Local\Android\Sdk' }),
+    [string]$FlutterSdk = $(if ($env:FLUTTER_ROOT) { $env:FLUTTER_ROOT } else { 'D:\CodexToolchains\flutter-3.29.3\flutter' })
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -23,6 +24,15 @@ if (-not (Test-Path -LiteralPath "$Sdk\platforms\android-35\android.jar")) { thr
 $env:JAVA_HOME = $Jdk
 $env:ANDROID_HOME = $Sdk
 $env:ANDROID_SDK_ROOT = $Sdk
+$env:FLUTTER_ROOT = $FlutterSdk
+if (-not (Test-Path -LiteralPath "$FlutterSdk\bin\flutter.bat")) { throw "Flutter SDK not found: $FlutterSdk" }
+if (Test-Path -LiteralPath 'D:\CodexToolchains\pub-cache') { $env:PUB_CACHE = 'D:\CodexToolchains\pub-cache' }
+# Bootstrap generated module glue. Never edit .android or run Flutter/Gradle clean.
+Push-Location (Join-Path $buildRoot 'flutter_detail')
+try {
+    & "$FlutterSdk\bin\flutter.bat" pub get
+    if ($LASTEXITCODE -ne 0) { throw 'Flutter dependency resolution failed' }
+} finally { Pop-Location }
 $env:GRADLE_USER_HOME = Join-Path $buildRoot '.gradle-user-home'
 if (Test-Path -LiteralPath 'D:\CodexToolchains\gradle\caches\modules-2') {
     $env:GRADLE_RO_DEP_CACHE = 'D:\CodexToolchains\gradle\caches'

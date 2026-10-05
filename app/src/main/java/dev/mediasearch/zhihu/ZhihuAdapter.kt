@@ -105,7 +105,7 @@ public class ZhihuAdapter(
         return true
     }
 
-    private suspend fun getJson(path: String): JSONObject {
+    internal suspend fun getJson(path: String): JSONObject {
         val cookie = currentCookie()
         val headers = sign(path, cookie) + mapOf(
             "accept" to "*/*",

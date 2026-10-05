@@ -229,6 +229,10 @@ fun AboutScreen(onBack: () -> Unit) {
             context.assets.open("licenses/Haze-LICENSE.txt").bufferedReader().use { it.readText() }
         }.getOrDefault("许可文件暂不可用")
     }
+    val jsoupLicense = remember {
+        runCatching { context.assets.open("licenses/Jsoup-LICENSE.txt").bufferedReader().use { it.readText() } }
+            .getOrDefault("许可文件暂不可用")
+    }
 
     Scaffold(
         topBar = {
@@ -284,6 +288,7 @@ fun AboutScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
+                    item { Text("jsoup 1.21.2 · MIT License\nhttps://jsoup.org/\n\n$jsoupLicense", style = MaterialTheme.typography.bodySmall) }
                 }
             },
             confirmButton = { TextButton(onClick = { showLicenses = false }) { Text("关闭") } }

@@ -42,7 +42,10 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     private val transport by transportDelegate
     private val js = LocalJsRuntime(application)
     private val bili by lazy { BilibiliAdapter(transport) }
+    val biliDetail by lazy { dev.mediasearch.bilibili.BilibiliDetailClient(transport) }
     private val zhihu by lazy { ZhihuAdapter(transport, { sessions.cookies(Platform.ZHIHU.cookieUrl) }, js::evaluate) }
+    val zhihuDetail by lazy { dev.mediasearch.zhihu.ZhihuDetailClient(zhihu) }
+    val zhihuComments by lazy { dev.mediasearch.zhihu.ZhihuCommentsClient(zhihu) }
     private val xhs = dev.mediasearch.xhs.XhsPageClient(application, sessions)
     private val xhsAccount = dev.mediasearch.xhs.XhsPageClient(application, sessions)
     private val xhsTrending = dev.mediasearch.xhs.XhsPageClient(application, sessions)
